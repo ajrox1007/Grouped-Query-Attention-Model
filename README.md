@@ -1,207 +1,296 @@
-A minimal, educational implementation of a modern transformer language model—featuring Grouped-Query Attention (GQA), rotary positional embeddings, RMSNorm/QK-Norm, a hybrid Muon/AdamW optimizer, and SwiGLU activations. Designed to be clear and easy to modify, this codebase is ideal for students, researchers, and engineers interested in understanding or prototyping contemporary LLM methods.
-
-Table of Contents
-Project Overview
-
-Key Features
-
-Architecture Details
-
-Installation
-
-Usage
-
-Training
-
-Inference
-
-API and Code Structure
-
-Dataset
-
-Results and Metrics
-
-References
-
-Troubleshooting & FAQ
-
-License
-
-Project Overview
-This repository implements a compact transformer language model that incorporates multiple recent innovations in LLM design and training:
-
-Grouped-Query Attention (GQA), based on Qwen3 and Qwen2, for memory and compute efficiency.
-
-Rotary Positional Embeddings (RoPE) for improved extrapolation to long context windows.
-
-QK-Norm & RMSNorm for training stability.
-
-Hybrid Optimization with Muon for 2D matrices and AdamW for other parameters.
-
-SwiGLU activation and residual connections in feedforward layers.
-
-Goal: To help users learn and experiment with the latest trends in LLM design using transparent, well-commented code.
-
-Key Features
-Grouped-Query Attention (GQA): Reduces compute/memory using fewer key-value heads, supports larger models with less hardware.
-
-Rotary Positional Embeddings: Improves the model's ability to generalize to longer texts.
-
-QK-Norm/RMSNorm: Stabilizes attention and normalization, eases deep network training.
-
-Muon Optimizer: Orthogonalizing optimizer (Newton-Schulz) for matrix parameters, boosting convergence.
-
-SwiGLU Activation: Modern feedforward nonlinearity for better expressive power.
-
-Efficient Data Pipeline: Uses HuggingFace datasets and tokenizers for scalable, reproducible training.
-
-Automatic Mixed Precision (AMP): Faster training with less memory, included by default.
-
-Cosine LR Scheduling & Gradient Accumulation: Modern training tricks for stable convergence.
-
-Rich Metrics: Tracks loss, accuracy, perplexity, and saves best/final checkpoints.
-
-Architecture Details
-Component	Specification/Notes
-Layers	6 (can scale up easily)
-Hidden Size	384
-Attention Heads	8
-Key/Value Heads	4 (Grouped-Query Attention)
-Feedforward Dim	1536
-Activation	SwiGLU
-Normalization	RMSNorm (with QK-Norm for Q/K in attention)
-Positional	Rotary Positional Embeddings
-Optimizer	Muon (matrices), AdamW (others)
-Gradient Tricks	Accumulation, AMP
-Dropout	0.1 (configurable)
-Tie Weights	Output projection tied to token embeddings
-Parameters	~32M
-Batch Size	24
-Seq Length	512
-Steps/Epochs	2000 steps (~12 minutes demo, adjust as needed)
-Installation
-Prerequisites
-Python 3.9+ (recommended)
-
-PyTorch (CUDA strongly recommended)
-
-transformers
-
-datasets
-
-tqdm
-
-numpy
-
-Setup
-bash
-pip install torch transformers datasets tqdm numpy
-No other dependencies are required. Model is designed to run in Colab or any local machine with a CUDA GPU.
-
-Usage
-Training
-Configure Parameters
-All parameters are located in the ModelConfig dataclass. Adjust model size, steps, and optimizer settings there.
-
-Prepare Dataset
-Uses HuggingFace's HuggingFaceTB/smollm-corpus (Cosmopedia-v2). Automatically downloads, tokenizes, and caches up to 500,000 tokens.
-
-Run Training
-In notebook or script:
-
-python
-# Train model
-python minimalqwen_gpt_muon.py
-# Model, metrics, and checkpoints will be saved to disk automatically.
-Training prints device info, config, progress bar, metrics, and saves best/final weights.
-
-Checkpoints
-Models are checkpointed to best_model.pt and final_model.pt. You can resume or evaluate at any stage.
-
-Inference
-Load Model
-
-python
-from minimalqwen_gpt_muon import TextGenerator
-generator = TextGenerator(model_path='final_model.pt')
-Generate Text
-
-python
-outputs = generator.generate("The future of AI is", max_length=100)
-print(outputs)
-Supports temperature, nucleus/top-k sampling, stop tokens, and batch generations.
-
-Interactive Mode
-Run the interactive CLI to generate text and test model behavior:
-
-text
-python minimalqwen_gpt_muon.py  # and follow prompt for interactive mode
-API and Code Structure
-Main Sections:
-
-ModelConfig: All architectural/training knobs documented and adjustable.
-
-MinimalLLM: Modular model class, easy to swap backends, heads, activations.
-
-Qwen3Attention: Implements GQA, QK-Norm, RoPE.
-
-Muon Optimizer: Custom optimizer based on Newton-Schulz orthogonalization, for matrix parameters.
-
-Data Pipeline: Tokenization, caching, streaming, batching.
-
-Trainer: Steps, logging, checkpointing, validation.
-
-Inference: Independent text generator class, supports sampling/greedy modes.
-
-See inline comments for learning, or modify components for experiments.
-
-Dataset
-Corpus: HuggingFaceTB/smollm-corpus (Cosmopedia-v2).
-
-Documents: 2,000 (default for fast demonstration/training).
-
-Tokens: 500,000 (can scale to millions, edit ModelConfig accordingly).
-
-Sequence length: 512 (can change for longer context).
-
-No API key required.
-If prompted for HF_TOKEN just click cancel.
-
-Results and Metrics
-Example training run with defaults (12 mins on Colab T4 15GB GPU):
-
-Step	Validation Loss	Validation Accuracy	Validation Perplexity
-2000	1.12	0.751	3.05
-You can monitor validation and training curves via stdout progress. Checkpoints are automatically saved when validation loss improves.
-
-References
-Qwen3 Grouped-Query Attention
-
-Rotary Positional Embeddings
-
-Muon Optimizer
-
-Karpathy: GPT From Scratch
-
-SwiGLU Paper
-
-Cosine LR Scheduler
-
-Troubleshooting & FAQ
-CUDA not detected: Make sure PyTorch is installed with CUDA and Colab/your system has GPU enabled.
-
-Dataset download failures: Try reconnecting, check HuggingFace API status.
-
-OOM issues: Lower batch size, reduce model size, increase gradient accumulation steps.
-
-Sluggish training: Use AMP, decrease model size, or run on better hardware.
-
-Custom datasets: Replace loading section, ensure streaming/tokenization compatibility.
-
-License
-This code is offered for educational and research purposes only, with all original pretrained weights and datasets sourced from public open datasets. For commercial use, please ensure compliance with upstream dataset and dependency licenses.
-
-Acknowledgements
-Citations and strong influences from open AI and ML communities.
-Videos and blog posts referenced in comments and documentation.
-Core design merges Qwen3, Muon, and transformer best-practices for clarity and modularity.
+[README.md](https://github.com/user-attachments/files/22352746/README.md)
+# GroupQueryAttentionModel - Qwen3-Style Transformer Implementation
+
+## 🔍 Overview
+
+This repository contains a complete implementation of a small-scale transformer language model featuring **Grouped-Query Attention (GQA)**, inspired by modern architectures like Qwen3. The implementation includes training code with the innovative **Muon optimizer**, comprehensive data preprocessing, and an interactive inference system.
+
+## ✨ Key Features
+
+### Architecture Highlights
+- **Grouped-Query Attention (GQA)**: Efficient attention mechanism reducing memory usage while maintaining performance
+- **Rotary Position Embedding (RoPE)**: Advanced positional encoding for better sequence understanding
+- **SwiGLU Feed-Forward Networks**: State-of-the-art activation function for improved model capacity
+- **RMS Normalization**: Stable normalization technique used in modern LLMs
+- **QK-Normalization**: Enhanced attention stability through query-key normalization
+
+### Training Infrastructure
+- **Muon Optimizer**: Revolutionary momentum-based optimizer with Newton-Schulz orthogonalization
+- **Mixed Precision Training**: Automatic mixed precision (AMP) support for efficient GPU utilization
+- **Gradient Accumulation**: Flexible batch size management for memory-constrained environments
+- **Learning Rate Scheduling**: Cosine annealing with warmup for optimal convergence
+
+### Data & Tokenization
+- **SmolLM Corpus Integration**: Uses HuggingFace's Cosmopedia-v2 dataset
+- **Intelligent Caching**: Automatic data preprocessing and caching system
+- **Token Management**: Efficient tokenization with configurable sequence lengths
+
+## 📊 Model Specifications
+
+| Component | Configuration |
+|-----------|--------------|
+| **Architecture** | 384d, 6L, 8H, 1536ff |
+| **Parameters** | ~32.15M total parameters |
+| **Attention Heads** | 8 query heads, 4 key-value heads |
+| **Sequence Length** | 512 tokens |
+| **Vocabulary** | 49,152 tokens (SmolLM tokenizer) |
+| **Training Data** | 500K tokens from Cosmopedia-v2 |
+
+## 🚀 Quick Start
+
+### Prerequisites
+```bash
+pip install torch torchvision torchaudio
+pip install transformers datasets tqdm
+pip install numpy matplotlib
+```
+
+### Training the Model
+```python
+# Simply run the main training cell
+python GroupQueryAttentionModel.ipynb
+```
+
+The training will:
+1. 📦 Load and cache the dataset automatically
+2. 🏗️ Initialize the model with Qwen3-inspired architecture
+3. 🔥 Train for 2000 steps with Muon optimizer
+4. 💾 Save checkpoints at regular intervals
+5. 📈 Display real-time metrics (loss, accuracy, perplexity)
+
+### Interactive Text Generation
+```python
+# Load the inference system
+generator = TextGenerator("final_model.pt")
+
+# Generate text
+generated_text = generator.generate(
+    prompt="What is artificial intelligence?",
+    max_length=100,
+    temperature=0.8,
+    top_p=0.9
+)
+```
+
+## 🏗️ Architecture Deep Dive
+
+### Grouped-Query Attention (GQA)
+```python
+class Qwen3Attention(nn.Module):
+    def __init__(self, config: ModelConfig):
+        # 8 query heads, 4 key-value heads
+        self.n_heads = 8
+        self.n_kv_heads = 4
+        self.n_kv_groups = 2  # 8//4 = 2 queries per key-value pair
+```
+
+**Benefits:**
+- 🔸 **Memory Efficiency**: Reduces KV cache size by 50%
+- 🔸 **Speed**: Faster attention computation
+- 🔸 **Scalability**: Better performance on longer sequences
+
+### Muon Optimizer Innovation
+The implementation features the cutting-edge **Muon optimizer**, which:
+- 🔄 Uses Newton-Schulz iterations for momentum orthogonalization
+- ⚡ Provides faster convergence than traditional optimizers
+- 🎯 Automatically adapts learning rates based on parameter shapes
+- 💪 Combines with AdamW for non-2D parameters
+
+### Advanced Components
+
+#### Rotary Position Embedding (RoPE)
+```python
+class Rotary(nn.Module):
+    # Encodes positional information directly into attention weights
+    # Better extrapolation to longer sequences than learned embeddings
+```
+
+#### SwiGLU Activation
+```python
+class SwiGLUFeedForward(nn.Module):
+    # activation = SiLU(gate_proj(x)) * up_proj(x)
+    # More expressive than ReLU-based networks
+```
+
+## 📈 Training Results
+
+The model achieves impressive results on the validation set:
+
+| Metric | Value |
+|--------|--------|
+| **Final Loss** | 1.1095 |
+| **Accuracy** | 75.30% |
+| **Perplexity** | 3.03 |
+| **Training Time** | ~2.5 minutes (A100 GPU) |
+
+### Training Progress
+- 📊 **Step 500**: Validation Loss 4.995, Accuracy 23.29%
+- 📊 **Step 1000**: Validation Loss 3.181, Accuracy 40.79% 
+- 📊 **Step 1500**: Validation Loss 1.904, Accuracy 60.59%
+- 📊 **Final**: Validation Loss 1.110, Accuracy 75.30%
+
+## 🔧 Configuration Options
+
+### Model Architecture
+```python
+@dataclass
+class ModelConfig:
+    d_model: int = 384          # Hidden dimension
+    n_heads: int = 8            # Number of attention heads
+    n_kv_heads: int = 4         # Number of key-value heads (GQA)
+    n_layers: int = 6           # Number of transformer layers
+    d_ff: int = 1536           # Feed-forward dimension
+    max_seq_len: int = 512      # Maximum sequence length
+```
+
+### Training Parameters
+```python
+# Optimizer settings
+muon_lr: float = 0.01          # Muon learning rate
+weight_decay: float = 0.1      # L2 regularization
+dropout: float = 0.1           # Dropout probability
+
+# Training schedule  
+max_steps: int = 2000          # Total training steps
+batch_size: int = 24           # Batch size
+gradient_accumulation_steps: int = 4
+```
+
+## 📁 File Structure
+
+```
+GroupQueryAttentionModel.ipynb
+├── Training Implementation
+│   ├── Model Architecture (MinimalLLM)
+│   ├── Attention Mechanism (Qwen3Attention)
+│   ├── Feed-Forward Networks (SwiGLUFeedForward)
+│   ├── Optimization (Muon + AdamW)
+│   └── Training Loop
+├── Inference System
+│   ├── Text Generation (TextGenerator)
+│   ├── Interactive Mode
+│   └── Perplexity Calculation
+└── Utilities
+    ├── Data Loading & Caching
+    ├── Tokenization
+    └── Evaluation Metrics
+```
+
+## 🎛️ Interactive Features
+
+### Text Generation Modes
+- **Sampling Mode**: Creative text generation with temperature control
+- **Greedy Mode**: Deterministic output selection
+- **Nucleus Sampling**: Top-p filtering for quality control
+- **Top-k Sampling**: Limited vocabulary sampling
+
+### Generation Parameters
+```python
+generator.generate(
+    prompt="Your prompt here",
+    max_length=100,           # Maximum tokens to generate
+    temperature=0.8,          # Sampling randomness (0.1-2.0)
+    top_p=0.9,               # Nucleus sampling threshold
+    top_k=50,                # Top-k sampling limit
+    do_sample=True,          # Enable sampling vs greedy
+    num_return_sequences=1    # Number of outputs
+)
+```
+
+## 🔬 Technical Implementation Details
+
+### Memory Optimization
+- **Automatic Mixed Precision**: FP16 training for 2x speedup
+- **Gradient Checkpointing**: Available for memory-constrained training
+- **Efficient Caching**: Preprocessed data caching to avoid recomputation
+- **KV Cache Optimization**: GQA reduces memory usage significantly
+
+### Numerical Stability
+- **RMS Normalization**: More stable than LayerNorm
+- **QK Normalization**: Prevents attention score overflow
+- **Gradient Clipping**: Prevents exploding gradients
+- **Newton-Schulz Iterations**: Numerically stable orthogonalization
+
+## 📚 Research Background
+
+This implementation incorporates several cutting-edge techniques:
+
+1. **Grouped-Query Attention**: Introduced in PaLM and adopted by models like Llama-2, Code Llama
+2. **Muon Optimizer**: Revolutionary optimization technique for transformer training
+3. **RoPE**: Rotary Position Embedding from RoFormer, used in GPT-NeoX, LLaMA
+4. **SwiGLU**: Swish-Gated Linear Units from PaLM, shown to improve performance
+5. **RMS Norm**: Root Mean Square normalization from T5, more stable than LayerNorm
+
+## 🛠️ Customization Guide
+
+### Scaling the Model
+```python
+# For larger models, adjust:
+config = ModelConfig(
+    d_model=768,        # Increase hidden size
+    n_heads=12,         # More attention heads  
+    n_kv_heads=6,       # Maintain 2:1 ratio for GQA
+    n_layers=12,        # Deeper architecture
+    d_ff=3072          # Scale feed-forward proportionally
+)
+```
+
+### Dataset Modification
+```python
+# Use different datasets:
+dataset = load_dataset("your_dataset_name", split="train")
+# The tokenization pipeline will automatically adapt
+```
+
+## 🏆 Performance Benchmarks
+
+### GPU Requirements
+- **Minimum**: 8GB GPU memory (RTX 3080, V100)
+- **Recommended**: 16GB+ (RTX 4090, A100)
+- **Training Time**: ~2-3 minutes per 2000 steps on A100
+
+### Scaling Characteristics
+- **Linear scaling** with sequence length up to 512 tokens
+- **Sublinear memory growth** thanks to GQA
+- **Efficient inference** with KV caching optimization
+
+## 🤝 Contributing
+
+This implementation serves as an educational and research platform. Areas for enhancement:
+
+- 🔸 **Multi-GPU Training**: Distributed training support
+- 🔸 **Longer Sequences**: Extension to 2K+ token sequences  
+- 🔸 **More Datasets**: Integration with additional corpora
+- 🔸 **Evaluation Suite**: Comprehensive benchmarking tools
+- 🔸 **Model Variants**: Different size configurations
+
+## 📜 License & Citation
+
+This implementation is provided for educational and research purposes. If you use this code in your research, please cite the relevant papers for the techniques implemented:
+
+```bibtex
+@article{muon2024,
+  title={Muon: Momentum Orthogonalized by Newton-schulz},
+  author={...},
+  year={2024}
+}
+
+@article{gqa2023,
+  title={GQA: Training Generalized Multi-Query Transformer Models},
+  author={Ainslie et al.},
+  year={2023}
+}
+```
+
+## 🚨 Notes & Limitations
+
+- **Training Data**: Limited to 500K tokens for demonstration
+- **Model Size**: Intentionally small for educational purposes
+- **Evaluation**: Basic perplexity evaluation included
+- **Production Use**: Additional safety and alignment measures needed
+
+---
+
+**Built with ❤️ for the AI research community**
+
+*For questions, issues, or contributions, please refer to the notebook documentation and inline comments.*
