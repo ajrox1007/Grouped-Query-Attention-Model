@@ -1,4 +1,4 @@
-[README.md](https://github.com/user-attachments/files/22352746/README.md)
+Access to Notebook: https://colab.research.google.com/drive/1dDtepH4ZtjfaORmtEYNo0P6dOdl8bsbx?usp=sharing
 # GroupQueryAttentionModel - Qwen3-Style Transformer Implementation
 
 ## 🔍 Overview
